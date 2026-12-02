@@ -184,6 +184,9 @@
     shareLink(p.name, p.name + (p.size && p.name.indexOf(p.size) < 0 ? ' ' + p.size : '') + '\n' + kip(p.sell) + (p.hook ? ' · ' + p.hook : '') + '\nສັ່ງຈາກເກົາຫຼີໄດ້ທີ່ນີ້ 👉', shopUrl() + '#p=' + encodeURIComponent(p.id));
   }
   // ລິ້ງຕິດຕາມ (ຂໍ້ຄວາມລາວ) ໃຫ້ລູກຄ້າເປີດເບິ່ງອໍເດີໃນເຄື່ອງຂອງລາວ
+  // แผนที่หน้าร้าน (ตั้งค่าได้ใน 🏪 ร้าน) สำหรับลูกค้าที่มารับเอง
+  var MAP_DEFAULT = 'https://maps.app.goo.gl/QkmqVigpDKwrg7gBA';
+  function shopMap() { var m = String((S.pub && S.pub.map) || '').trim(); return /^https:\/\//.test(m) ? m : MAP_DEFAULT; }
   // บรรทัดลิงก์ติดตามท้ายข้อความ WhatsApp (ลูกค้ากดดูสถานะ + รูปสินค้าได้)
   function trackLine(o) { return o && o.tok ? '\n📦 ເບິ່ງສະຖານະອໍເດີ: ' + shopUrl() + '#t=' + o.tok : ''; }
   function shareTrack(o) { shareLink('AUGUSTX', 'ຕິດຕາມອໍເດີ #' + o.no + ' ຂອງທ່ານໄດ້ທີ່ນີ້ 👉', shopUrl() + '#t=' + o.tok); }
@@ -341,7 +344,7 @@
     return (gotN ? '<div class="card"><b>✈️ ของในกระเป๋า ' + gotN + ' ชิ้น</b><p class="mut">กลับถึงลาวแล้ว กดปุ่มเดียว ลูกค้าทุกคนเห็นสถานะ “ຮອດລາວແລ້ວ”</p><button class="btn w" data-a="arrive">✈️ ของถึงลาวแล้ว</button></div>' : '') +
       (L.length ? L.map(function (o) {
         var its = items(o), arr = its.filter(function (i) { return i.st === 'arrived'; }), all = arr.every(function (i) { return i.packed; }), wa = waNum(o.phone);
-        var msg = 'ສະບາຍດີ ' + o.name + ' 🙏\nອໍເດີ #' + o.no + ' ຮອດລາວແລ້ວເດີ້ 🎉\n' + (o.deliv === 'send' ? 'ກຳລັງແພັກສົ່ງໄປ ' + (o.addr || '') : 'ມາຮັບໄດ້ທີ່ຮ້ານເລີຍ') + trackLine(o);
+        var msg = 'ສະບາຍດີ ' + o.name + ' 🙏\nອໍເດີ #' + o.no + ' ຮອດລາວແລ້ວເດີ້ 🎉\n' + (o.deliv === 'send' ? 'ກຳລັງແພັກສົ່ງໄປ ' + (o.addr || '') : 'ລູກຄ້າສາມາດມາຮັບເຄື່ອງໄດ້ທີ່ໜ້າຮ້ານເຮົາ\n📍 ' + shopMap()) + trackLine(o);
         return '<div class="card"><b>👤 ' + E(o.name) + ' · #' + E(o.no) + '</b><div class="mut">' + (o.deliv === 'send' ? '🚚 ส่ง: ' + E(o.addr) : '🏪 มารับเอง') + ' · ' + E(o.phone) + '</div>' +
           its.map(function (i, k) { return i.st !== 'arrived' ? '' : '<div class="li"><button class="chk ' + (i.packed ? 'on' : '') + '" data-a="packed" data-id="' + E(o.id) + '" data-k="' + k + '" aria-label="แพ็กแล้ว">✓</button><div class="nm">' + E(i.n) + '</div><b>×' + E(i.q) + '</b></div>'; }).join('') +
           '<div class="row" style="margin-top:10px">' + (wa ? '<a class="btn sm wa" href="' + E(waHref(wa, msg)) + '" target="_blank" rel="noopener">แจ้งลูกค้า</a>' : '') +
@@ -478,7 +481,7 @@
     var s = S.pub, p = sets();
     var f = function (k, l, v, im, ph) { return '<label>' + l + '</label><input id="s_' + k + '" inputmode="' + (im || 'text') + '" value="' + E(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + E(ph) + '"' : '') + '>'; };
     return '<div class="card"><h3>🏪 ร้าน (ลูกค้าเห็น · เขียนเป็นภาษาลาว)</h3>' + f('shop', 'ชื่อร้าน', s.shop, '', 'ຮັບຫິ້ວສິນຄ້າເກົາຫຼີ') + f('tag', 'คำโปรย', s.tag, '', 'ສິນຄ້າແທ້ຈາກເກົາຫຼີ 🇰🇷 · ຈ່າຍເຕັມຕອນສັ່ງ') +
-      f('wa', 'WhatsApp ร้าน', s.wa, 'tel', '020 …') + f('bank', 'ธนาคาร', s.bank, '', 'BCEL One') + f('accNo', 'เลขบัญชี', s.accNo) + f('accName', 'ชื่อบัญชี', s.accName) +
+      f('wa', 'WhatsApp ร้าน', s.wa, 'tel', '020 …') + f('map', '📍 ลิงก์แผนที่ร้าน (Google Maps)', s.map || MAP_DEFAULT, 'url', 'https://maps.app.goo.gl/…') + f('bank', 'ธนาคาร', s.bank, '', 'BCEL One') + f('accNo', 'เลขบัญชี', s.accNo) + f('accName', 'ชื่อบัญชี', s.accName) +
       '<label>QR รับเงิน</label><div class="row"><label class="up nf" style="width:120px;padding:8px">' + (s.qr ? '<img src="' + E(s.qr) + '" alt="">' : '＋ QR') + '<input type="file" accept="image/*" data-f="qr" hidden></label>' + (s.qr ? '<button class="btn sm red nf" data-a="qrdel">ลบ QR</button>' : '') + '<span></span></div></div>' +
       '<div class="card"><h3>💱 คิดราคา (ลูกค้าไม่เห็น)</h3><div class="row"><div>' + f('rate', '1 วอน = กีบ', p.rate, 'decimal') + '</div><div>' + f('buffer', 'เผื่อแลกเงิน %', p.buffer, 'decimal') + '</div></div>' +
       '<div class="row"><div>' + f('feeThb', 'ค่าหิ้วต่อชิ้น (บาท)', p.feeThb, 'numeric') + '</div><div>' + f('feeLite', 'ค่าหิ้วของเบา เมกอัพ/เล็บ (บาท)', p.feeLite, 'numeric') + '</div></div>' +
@@ -724,7 +727,7 @@
       case 'qrdel': run(db.ref('hiw/pub/settings/qr').remove(), 'ลบ QR แล้ว'); break;
       case 'ssave': {
         var up2 = {};
-        ['shop', 'tag', 'wa', 'bank', 'accNo', 'accName'].forEach(function (k) { up2['hiw/pub/settings/' + k] = $('#s_' + k).value.trim().slice(0, 120); });
+        ['shop', 'tag', 'wa', 'map', 'bank', 'accNo', 'accName'].forEach(function (k) { up2['hiw/pub/settings/' + k] = $('#s_' + k).value.trim().slice(0, 120); });
         ['rate', 'buffer', 'fee', 'step', 'thb', 'feeThb', 'feeLite', 'feeHeavy', 'heavyMl'].forEach(function (k) { up2['hiw/priv/settings/' + k] = num($('#s_' + k).value); });
         if (!up2['hiw/priv/settings/rate']) { say('ใส่เรทเงินก่อน', false); return; }
         run(db.ref().update(up2), 'บันทึกแล้ว'); break;
