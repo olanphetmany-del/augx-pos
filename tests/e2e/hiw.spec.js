@@ -856,6 +856,7 @@ test.describe('hiw-admin arrived message has the tracking link (owner)', () => {
         const href = await page.locator('main a.wa').first().getAttribute('href');
         const text = decodeURIComponent(href.split('?text=')[1]);
         expect(text).toContain('ອໍເດີ #1002 ຮອດລາວແລ້ວເດີ້');
+        expect(text).toContain('ລູກຄ້າສາມາດມາຮັບເຄື່ອງໄດ້ທີ່ໜ້າຮ້ານເຮົາ\n📍 https://maps.app.goo.gl/QkmqVigpDKwrg7gBA');
         expect(text).toMatch(/📦 ເບິ່ງສະຖານະອໍເດີ: .*\/hiw\.html#t=TrackTokArr777$/);
         expect(errors).toEqual([]);
     });
