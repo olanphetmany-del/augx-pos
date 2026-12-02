@@ -184,6 +184,8 @@
     shareLink(p.name, p.name + (p.size && p.name.indexOf(p.size) < 0 ? ' ' + p.size : '') + '\n' + kip(p.sell) + (p.hook ? ' · ' + p.hook : '') + '\nສັ່ງຈາກເກົາຫຼີໄດ້ທີ່ນີ້ 👉', shopUrl() + '#p=' + encodeURIComponent(p.id));
   }
   // ລິ້ງຕິດຕາມ (ຂໍ້ຄວາມລາວ) ໃຫ້ລູກຄ້າເປີດເບິ່ງອໍເດີໃນເຄື່ອງຂອງລາວ
+  // บรรทัดลิงก์ติดตามท้ายข้อความ WhatsApp (ลูกค้ากดดูสถานะ + รูปสินค้าได้)
+  function trackLine(o) { return o && o.tok ? '\n📦 ເບິ່ງສະຖານະອໍເດີ: ' + shopUrl() + '#t=' + o.tok : ''; }
   function shareTrack(o) { shareLink('AUGUSTX', 'ຕິດຕາມອໍເດີ #' + o.no + ' ຂອງທ່ານໄດ້ທີ່ນີ້ 👉', shopUrl() + '#t=' + o.tok); }
   function run(p, okMsg) { return p.then(function () { if (okMsg) say(okMsg); return true; }, function (e) { say('บันทึกไม่สำเร็จ: ' + ((e && e.code) || 'ลองใหม่'), false); return false; }); }
   var rq = false;
@@ -339,7 +341,7 @@
     return (gotN ? '<div class="card"><b>✈️ ของในกระเป๋า ' + gotN + ' ชิ้น</b><p class="mut">กลับถึงลาวแล้ว กดปุ่มเดียว ลูกค้าทุกคนเห็นสถานะ “ຮອດລາວແລ້ວ”</p><button class="btn w" data-a="arrive">✈️ ของถึงลาวแล้ว</button></div>' : '') +
       (L.length ? L.map(function (o) {
         var its = items(o), arr = its.filter(function (i) { return i.st === 'arrived'; }), all = arr.every(function (i) { return i.packed; }), wa = waNum(o.phone);
-        var msg = 'ສະບາຍດີ ' + o.name + ' 🙏\nອໍເດີ #' + o.no + ' ຮອດລາວແລ້ວເດີ້ 🎉\n' + (o.deliv === 'send' ? 'ກຳລັງແພັກສົ່ງໄປ ' + (o.addr || '') : 'ມາຮັບໄດ້ທີ່ຮ້ານເລີຍ');
+        var msg = 'ສະບາຍດີ ' + o.name + ' 🙏\nອໍເດີ #' + o.no + ' ຮອດລາວແລ້ວເດີ້ 🎉\n' + (o.deliv === 'send' ? 'ກຳລັງແພັກສົ່ງໄປ ' + (o.addr || '') : 'ມາຮັບໄດ້ທີ່ຮ້ານເລີຍ') + trackLine(o);
         return '<div class="card"><b>👤 ' + E(o.name) + ' · #' + E(o.no) + '</b><div class="mut">' + (o.deliv === 'send' ? '🚚 ส่ง: ' + E(o.addr) : '🏪 มารับเอง') + ' · ' + E(o.phone) + '</div>' +
           its.map(function (i, k) { return i.st !== 'arrived' ? '' : '<div class="li"><button class="chk ' + (i.packed ? 'on' : '') + '" data-a="packed" data-id="' + E(o.id) + '" data-k="' + k + '" aria-label="แพ็กแล้ว">✓</button><div class="nm">' + E(i.n) + '</div><b>×' + E(i.q) + '</b></div>'; }).join('') +
           '<div class="row" style="margin-top:10px">' + (wa ? '<a class="btn sm wa" href="' + E(waHref(wa, msg)) + '" target="_blank" rel="noopener">แจ้งลูกค้า</a>' : '') +
@@ -427,7 +429,7 @@
   function sRefund(c) {
     var L = refundList();
     return L.length ? L.map(function (r) {
-      var wa = waNum(r.o.phone), msg = 'ສະບາຍດີ ' + r.o.name + ' 🙏\nໂອນເງິນຄືນ ' + fm(r.amt) + ' ກີບ ສຳລັບ ' + r.i.n + ' (ອໍເດີ #' + r.o.no + ') ແລ້ວເດີ້';
+      var wa = waNum(r.o.phone), msg = 'ສະບາຍດີ ' + r.o.name + ' 🙏\nໂອນເງິນຄືນ ' + fm(r.amt) + ' ກີບ ສຳລັບ ' + r.i.n + ' (ອໍເດີ #' + r.o.no + ') ແລ້ວເດີ້' + trackLine(r.o);
       return '<div class="card"><div class="row"><div><b>👤 ' + E(r.o.name) + ' · #' + E(r.o.no) + '</b><div class="mut">' + E(r.i.n) + ' ×' + E(r.i.q) + ' · ' + E(r.o.phone) + '</div></div><b class="nf" style="color:var(--red)">' + kip(r.amt) + '</b></div>' +
         '<div class="row" style="margin-top:8px">' + (wa ? '<a class="btn sm wa" href="' + E(waHref(wa, msg)) + '" target="_blank" rel="noopener">แจ้งลูกค้า</a>' : '') + '<button class="btn sm" data-a="refpaid" data-id="' + E(r.o.id) + '" data-k="' + r.k + '">✓ โอนคืนแล้ว</button></div></div>';
     }).join('') : '<div class="empty"><b>💸</b>ไม่มีเงินต้องคืน</div>';

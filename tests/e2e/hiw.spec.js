@@ -843,3 +843,20 @@ test.describe('hiw-admin requests WhatsApp', () => {
         });
     });
 });
+
+// ແຈ້ງລູກຄ້າ "ຮອດລາວແລ້ວ" ທາງ WhatsApp ມີລິ້ງຕິດຕາມ
+test.describe('hiw-admin arrived message has the tracking link (owner)', () => {
+    const d = hiwData();
+    d.hiw.orders = { o1: { no: 1002, tok: 'TrackTokArr777', name: 'Khamphone', phone: '02055112233', pay: 'ok', total: 471000, at: 1, items: [{ pid: 'p1', n: 'Smoke Toner', q: 1, s: 471000, st: 'arrived' }] } };
+    d.hiw.track = { TrackTokArr777: { no: 1002, at: 1, total: 471000, pay: 'ok', items: [{ n: 'Smoke Toner', q: 1, s: 471000, st: 'arrived' }] } };
+    test.use({ db: d, user: OWNER });
+    test('the WhatsApp text ends with the order tracking link', async ({ page, errors }) => {
+        await page.goto('hiw-admin.html');
+        await page.click('[data-a=ot][data-v=pack]');
+        const href = await page.locator('main a.wa').first().getAttribute('href');
+        const text = decodeURIComponent(href.split('?text=')[1]);
+        expect(text).toContain('ອໍເດີ #1002 ຮອດລາວແລ້ວເດີ້');
+        expect(text).toMatch(/📦 ເບິ່ງສະຖານະອໍເດີ: .*\/hiw\.html#t=TrackTokArr777$/);
+        expect(errors).toEqual([]);
+    });
+});
