@@ -5,8 +5,8 @@ test.describe('AUGX Hub', () => {
     test('lists every page and is its own app covering the whole site', async ({ page, errors }) => {
         await page.goto('hub.html');
         const hrefs = await page.locator('a.tile').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-        expect(hrefs).toEqual(['cashier.html', 'kitchen.html', 'shop.html', 'admin.html', 'hiw-admin.html', 'order.html', 'hiw.html']);
-        for (const h of hrefs) expect((await page.request.get(h)).ok()).toBe(true);
+        expect(hrefs).toEqual(['cashier.html', 'kitchen.html', 'shop.html', 'admin.html', 'https://augustx-stock.firebaseapp.com/', 'hiw-admin.html', 'order.html', 'hiw.html']);
+        for (const h of hrefs.filter((x) => !/^https:/.test(x))) expect((await page.request.get(h)).ok()).toBe(true);
 
         const m = await (await page.request.get('hub.webmanifest')).json();
         expect(m.id).toBe('./hub.html');
