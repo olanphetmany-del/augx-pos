@@ -990,5 +990,6 @@ document.addEventListener('click',function f(){document.removeEventListener('cli
 <script src="old-ios.js"></script>
 <script>/* ตั้งชื่อแท็บแคชเชียร์ ให้หน้า Admin (แท็บแยก) กลับมาที่แท็บนี้ ไม่เปิดแคชเชียร์ซ้อน */try { window.name = 'augx-cashier'; } catch (e) {}
 function axTab(url, name) { /* เปิดหน้าในแท็บชื่อ name ถ้ามีอยู่แล้วแค่สลับไป ไม่โหลดใหม่ (ตะกร้าที่ค้างไม่หาย) */ var w = null; try { w = window.open('', name); } catch (e) {} if (!w) { location.href = url; return false; } try { if (!w.location.href || w.location.href === 'about:blank') w.location.href = url; } catch (e) { w.location.href = url; } try { w.focus(); } catch (e) {} return false; }</script>
+<script src="hub-return.js"></script>
 </body>
 </html>
