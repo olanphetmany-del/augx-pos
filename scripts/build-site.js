@@ -28,6 +28,8 @@ export const SITE = [
     'order.webmanifest', 'cashier.webmanifest', 'kitchen.webmanifest', 'shop.webmanifest', 'admin.webmanifest',
     'icon-order-192.png', 'icon-order-512.png', 'icon-cashier-192.png', 'icon-cashier-512.png', 'icon-kitchen-192.png', 'icon-kitchen-512.png',
     'icon-shop-192.png', 'icon-shop-512.png', 'icon-admin-192.png', 'icon-admin-512.png', 'apple-touch-icon.png',
+    // AUGX Hub: one owner app that opens every page
+    'hub.html', 'hub.webmanifest', 'hub-return.js', 'icon-hub-192.png', 'icon-hub-512.png', 'apple-touch-icon-hub.png',
     // link preview card
     'og-image.png',
 ];
