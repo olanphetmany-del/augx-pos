@@ -18,7 +18,7 @@
         if (document.getElementById('augx-hub-btn')) return;
         var st = document.createElement('style');
         st.textContent = '#augx-hub-btn{position:fixed;left:0;z-index:2500;width:34px;height:58px;display:flex;align-items:center;justify-content:center;' +
-            'background:#14284B;color:#fff;border-radius:0 14px 14px 0;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.88;touch-action:none;' +
+            'background:#1B6FD1;color:#fff;border-radius:0 14px 14px 0;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.88;touch-action:none;' +
             'text-decoration:none;-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left,0px);box-sizing:content-box}' +
             '#augx-hub-btn:focus-visible{outline:3px solid #1B74C8;outline-offset:2px}' +
             '#augx-hub-btn svg{width:20px;height:20px}';
