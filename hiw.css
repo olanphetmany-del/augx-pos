@@ -228,3 +228,8 @@ html.cust{color-scheme:light dark}
 /* ສິນຄ້າໃນອໍເດີ (ຫຼັງຮ້ານ) */
 .oil{margin-top:8px;border-top:1px solid var(--line)}.oil .li{padding:7px 0}.oi .nm small{display:block}
 .li>.th{flex:none}
+
+/* ຮ້ານປິດຮັບອໍເດີຊົ່ວຄາວ */
+.info.shut{background:#fff4e5;border:1px solid #f5c57a;color:#7a4a00;font-weight:600;text-align:center;line-height:1.6;padding:14px}
+.add.off{background:var(--soft,#eee);color:var(--ink2,#666);cursor:default}
+@media (prefers-color-scheme: dark){html.cust .info.shut{background:#3a2a10;border-color:#7a5a20;color:#ffd99a}}

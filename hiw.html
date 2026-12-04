@@ -156,11 +156,11 @@
     var st = S.set, r = round(), dl = daysLeft();
     var arrive = r.fly ? dmy(plusDays(r.fly, 3)) : '';
     var h = '<div class="hero"><div class="row" style="align-items:flex-start"><h1>' + esc(st.shop || 'ຮັບຫິ້ວສິນຄ້າເກົາຫຼີ') + '</h1></div><p>' + esc(st.tag || '') + '</p>' +
-      (r.name ? '<div class="round"><div><b>✈️ ' + esc(r.name) + (r.fly ? ' · ບິນ ' + dmy(r.fly) : '') + '</b>' + (r.close ? 'ປິດຮັບອໍເດີ ' + dmy(r.close) : '') + (arrive ? ' · ຮອດລາວປະມານ ' + arrive : '') + '</div>' +
-        (dl != null ? '<div class="cd">' + Math.max(0, dl) + '<small>ມື້ກ່ອນປິດ</small></div>' : '') + '</div>' : '') + '</div>' +
+      (r.name && !shut() ? '<div class="round"><div><b>✈️ ' + esc(r.name) + (r.fly ? ' · ບິນ ' + dmy(r.fly) : '') + '</b>' + (r.close ? 'ປິດຮັບອໍເດີ ' + dmy(r.close) : '') + (arrive ? ' · ຮອດລາວປະມານ ' + arrive : '') + '</div>' +
+        (dl != null && !shut() ? '<div class="cd">' + Math.max(0, dl) + '<small>ມື້ກ່ອນປິດ</small></div>' : '') + '</div>' : '') + '</div>' +
       '<div class="ctabs">' + [['shop', '🛍️ ຮ້ານ'], ['track', '📦 ຕິດຕາມອໍເດີ'], ['req', '🙋 ຝາກຫາຂອງ']].map(function (t) { return '<button class="' + (S.ct === t[0] ? 'on' : '') + '" data-a="ct" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<main>' + (S.ct === 'shop' ? vShop() : S.ct === 'track' ? vTrack() : vReq()) + '</main>' +
-      (S.ct === 'shop' && cCount() ? '<div class="cbar"><div>🛒 ' + cCount() + ' ອັນ<b>' + kip(cTotal()) + '</b></div><button class="btn" data-a="cart">ເບິ່ງກະຕ່າ →</button></div>' : '');
+      (S.ct === 'shop' && cCount() && !shut() ? '<div class="cbar"><div>🛒 ' + cCount() + ' ອັນ<b>' + kip(cTotal()) + '</b></div><button class="btn" data-a="cart">ເບິ່ງກະຕ່າ →</button></div>' : '');
     var q = $('#q'), focus = q && document.activeElement === q, pos = focus ? q.selectionStart : 0;
     $('#app').innerHTML = h;
     if (focus) { q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
@@ -175,12 +175,17 @@
     return (off ? '<div class="pfull"><s>₩' + fm(p.wonFull) + '</s> <b>-' + off + '%</b></div>' : '') +
       '<div class="' + (big ? 'big' : 'pr') + '"' + (big ? ' style="color:var(--g)"' : '') + '>₩' + fm(p.won) + '</div><div class="prk">' + kip(p.sell) + ' <span>ລາຄາລວມຄ່າຫິ້ວ</span></div>';
   }
+  // ຮ້ານປິດຮັບອໍເດີຊົ່ວຄາວ (ຕັ້ງໃນຫຼັງຮ້ານ): ເບິ່ງສິນຄ້າ / ຕິດຕາມ / ຝາກຫາຂອງ ໄດ້ ແຕ່ສັ່ງບໍ່ໄດ້
+  var SHUT_MSG = 'ຂອບໃຈທີ່ຮ່ວມທົດລອງການພຣີອໍເດີນຳພວກເຮົາ 🙏\nພວກເຮົາຈະເປີດຮັບອໍເດີອີກໄວໆນີ້';
+  function shut() { return !!(S.set && S.set.closed); }
+  function shutMsg() { return String((S.set && S.set.closedMsg) || SHUT_MSG).trim(); }
+  var SHUT_BTN = '<button class="add off" disabled>ປິດຮັບອໍເດີຊົ່ວຄາວ</button>';
   function feeP(p) { return Math.min(Math.max(+p.fee || 0, 0), +p.sell || 0); }
   function pcard(p) {
     var q = inCart(p.id), op = opts(p).length;
     return '<div class="p">' + (p.best > 0 && p.best <= 5 ? '<span class="badge">🔥 ຂາຍດີ #' + p.best + '</span>' : p.tt ? '<span class="badge tt">🔥 ເທຣນ TikTok</span>' : p.isNew ? '<span class="badge new">✨ ໃໝ່</span>' : '') +
       '<div class="im" data-a="pview" data-id="' + esc(p.id) + '">' + img(p) + '</div><div class="b"><div class="nm" data-a="pview" data-id="' + esc(p.id) + '">' + esc(p.name) + '</div>' + (p.size ? '<div class="psz">📦 ' + esc(p.size) + '</div>' : '') + (p.heavy ? '<div class="pheavy">⚖️ ສິນຄ້າມີນ້ຳໜັກ</div>' : '') + price(p) +
-      (op ? '<div class="nopt">🎨 ' + op + ' ສີ / ເບີ</div><button class="add" data-a="pview" data-id="' + esc(p.id) + '">' + (q ? '✓ ໃນກະຕ່າ ' + q + ' · ເລືອກເພີ່ມ' : '🎨 ເລືອກສີ') + '</button>'
+      (shut() ? (op ? '<div class="nopt">🎨 ' + op + ' ສີ / ເບີ</div>' : '') + SHUT_BTN : op ? '<div class="nopt">🎨 ' + op + ' ສີ / ເບີ</div><button class="add" data-a="pview" data-id="' + esc(p.id) + '">' + (q ? '✓ ໃນກະຕ່າ ' + q + ' · ເລືອກເພີ່ມ' : '🎨 ເລືອກສີ') + '</button>'
         : q ? '<div class="qty"><button data-a="cm" data-id="' + esc(p.id) + '" aria-label="ລົບ 1">−</button><b>' + q + '</b><button data-a="cp" data-id="' + esc(p.id) + '" aria-label="ເພີ່ມ 1">+</button></div>'
         : '<button class="add" data-a="cp" data-id="' + esc(p.id) + '">+ ເພີ່ມໃສ່ກະຕ່າ</button>') + '</div></div>';
   }
@@ -225,7 +230,7 @@
           '<div class="rnm">' + esc(p.name) + '</div>' + (p.hook ? '<div class="hook">✨ ' + esc(p.hook) + '</div>' : '') +
           (p.size ? '<div class="psz">📦 ' + esc(p.size) + '</div>' : '') + stars(p) + boughtTag(p) +
           '<div class="rp">' + (p.won > 0 ? (off ? '<s>₩' + fm(p.wonFull) + '</s> ' : '') + '₩' + fm(p.won) + ' · ' : '') + '<b>' + kip(p.sell) + '</b></div></div>' +
-          (q ? '<div class="qty v"><button data-a="cp" data-id="' + esc(p.id) + '" aria-label="ເພີ່ມ 1">+</button><b>' + q + '</b><button data-a="cm" data-id="' + esc(p.id) + '" aria-label="ລົບ 1">−</button></div>'
+          (shut() ? '' : q ? '<div class="qty v"><button data-a="cp" data-id="' + esc(p.id) + '" aria-label="ເພີ່ມ 1">+</button><b>' + q + '</b><button data-a="cm" data-id="' + esc(p.id) + '" aria-label="ລົບ 1">−</button></div>'
             : '<button class="radd" data-a="' + (opts(p).length ? 'pview' : 'cp') + '" data-id="' + esc(p.id) + '" aria-label="ເພີ່ມໃສ່ກະຕ່າ">+</button>') + '</div>';
       }).join('') +
       (L.length > 3 ? '<button class="rkmore" data-a="rkmore">' + (S.rkMore ? 'ຫຍໍ້ລົງ ▲' : 'ເບິ່ງອັນດັບ 4–' + Math.min(10, L.length) + ' ▼') + '</button>' : '') + '</div></section>';
@@ -289,7 +294,7 @@
     var L = all.filter(function (p) { return (!q || p.name.toLowerCase().indexOf(q) >= 0) && (S.cat === 'all' || catOf(p) === S.cat) && (S.brand === 'all' || bkey(brandOf(p)) === S.brand); }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     var best = all.filter(function (p) { return p.best > 0; }).sort(function (a, b) { return a.best - b.best; }).slice(0, 6);
     var dl = daysLeft(), home = !q && S.cat === 'all' && S.brand === 'all';
-    var h = (dl != null && dl < 0 ? '<div class="info">ຮອບນີ້ປິດຮັບແລ້ວ — ສັ່ງໄວ້ໄດ້ ຈະເຂົ້າຮອບຕໍ່ໄປ</div>' : '') +
+    var h = (shut() ? '<div class="info shut">' + esc(shutMsg()).replace(/\n/g, '<br>') + '</div>' : dl != null && dl < 0 ? '<div class="info">ຮອບນີ້ປິດຮັບແລ້ວ — ສັ່ງໄວ້ໄດ້ ຈະເຂົ້າຮອບຕໍ່ໄປ</div>' : '') +
       '<input class="search" id="q" placeholder="🔍 ຊອກຫາສິນຄ້າ" value="' + esc(S.q) + '">';
     if (home) {
       h += catGrid(used, all) + vRank(all) + vTrend(all);
@@ -317,7 +322,7 @@
       '<p class="mut">ສິນຄ້າແທ້ຊື້ຈາກຮ້ານໃນເກົາຫຼີ · ລາຄາລວມຄ່າຫິ້ວແລ້ວ' + (r.fly ? ' · ຂອງຮອດລາວປະມານ ' + dmy(plusDays(r.fly, 3)) : '') + '</p>' +
       (opts(p).length ? '<div class="opth">🎨 ເລືອກສີ / ເບີ <span>' + opts(p).length + ' ແບບ</span></div><div class="opts">' + opts(p).map(function (o) { return '<button class="opt' + (S.pick === o ? ' on' : '') + '" data-a="opt" data-id="' + esc(p.id) + '" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>' : '') +
       '<button class="btn ghost w shr" data-a="share" data-id="' + esc(p.id) + '" style="margin-top:12px">📤 ແຊຣ໌ໃຫ້ໝູ່</button>' +
-      '<div class="row" style="margin-top:12px"><button class="btn ghost" data-a="close">ປິດ</button>' + (opts(p).length && !S.pick ? '<button class="btn" data-a="needopt">🎨 ເລືອກສີກ່ອນ</button>' : '<button class="btn" data-a="cp" data-id="' + esc(opts(p).length ? p.id + '|' + S.pick : p.id) + '" data-close="1">+ ເພີ່ມໃສ່ກະຕ່າ' + (opts(p).length ? ' · ' + esc(S.pick) : '') + '</button>') + '</div>');
+      '<div class="row" style="margin-top:12px"><button class="btn ghost" data-a="close">ປິດ</button>' + (shut() ? '<button class="btn" disabled>ປິດຮັບອໍເດີຊົ່ວຄາວ</button>' : opts(p).length && !S.pick ? '<button class="btn" data-a="needopt">🎨 ເລືອກສີກ່ອນ</button>' : '<button class="btn" data-a="cp" data-id="' + esc(opts(p).length ? p.id + '|' + S.pick : p.id) + '" data-close="1">+ ເພີ່ມໃສ່ກະຕ່າ' + (opts(p).length ? ' · ' + esc(S.pick) : '') + '</button>') + '</div>');
   }
   function feeRows(L) {
     var fee = L.reduce(function (a, l) { return a + feeP(l.p) * l.q; }, 0), n = L.reduce(function (a, l) { return a + (feeP(l.p) ? l.q : 0); }, 0);
@@ -469,6 +474,7 @@
     var b = e.target.closest('[data-a]'); if (!b) return;
     var a = b.dataset.a, id = b.dataset.id, v = b.dataset.v;
     if (a === 'bg') { if (e.target === b) closeM(); return; }
+    if (shut() && /^(cp|cart|checkout|place|needopt)$/.test(a)) { toast(shutMsg()); return; }
     switch (a) {
       case 'close': closeM(); render(); break;
       case 'ct': S.ct = v; closeM(); render(); scrollTo(0, 0); break;

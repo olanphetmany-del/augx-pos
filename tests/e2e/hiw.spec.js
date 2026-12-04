@@ -861,3 +861,45 @@ test.describe('hiw-admin arrived message has the tracking link (owner)', () => {
         expect(errors).toEqual([]);
     });
 });
+
+// ປິດຮັບອໍເດີຊົ່ວຄາວ: ລູກຄ້າເບິ່ງ/ຕິດຕາມ/ຝາກຫາຂອງໄດ້ ແຕ່ສັ່ງບໍ່ໄດ້
+test.describe('hiw shop paused', () => {
+    test.describe('customer', () => {
+        const d = hiwData();
+        d.hiw.pub.settings.closed = true;
+        test.use({ db: d, user: null });
+        test('shows the thank-you message, products stay visible, ordering is blocked', async ({ page, errors }) => {
+            await page.addInitScript(() => localStorage.setItem('hiw-cart', JSON.stringify({ p1: 1 })));
+            await page.goto('hiw.html');
+            await expect(page.locator('.info.shut')).toContainText('ຂອບໃຈທີ່ຮ່ວມທົດລອງການພຣີອໍເດີນຳພວກເຮົາ');
+            await expect(page.locator('.info.shut')).toContainText('ພວກເຮົາຈະເປີດຮັບອໍເດີອີກໄວໆນີ້');
+            await expect(page.getByText('Smoke Toner').first()).toBeVisible();
+            await expect(page.locator('main [data-a=cp]')).toHaveCount(0);
+            await expect(page.locator('.add.off').first()).toBeDisabled();
+            await expect(page.locator('.cbar')).toHaveCount(0);
+            await page.locator('.p .im').first().click();
+            await expect(page.locator('.sheet [data-a=cp]')).toHaveCount(0);
+            await expect(page.locator('.sheet')).toContainText('ປິດຮັບອໍເດີຊົ່ວຄາວ');
+            await page.click('.sheet [data-a=close]');
+            await page.click('[data-a=ct][data-v=req]');
+            await expect(page.locator('main')).not.toContainText('ປິດຮັບອໍເດີຊົ່ວຄາວ');
+            expect(errors).toEqual([]);
+        });
+    });
+    test.describe('owner', () => {
+        test.use({ db: hiwData(), user: OWNER });
+        test('settings switch pauses and reopens orders with the message', async ({ page, errors }) => {
+            await page.goto('hiw-admin.html');
+            await page.click('[data-a=ot][data-v=more]');
+            await page.click('[data-a=sub][data-v=set]');
+            await expect(page.locator('#s_closedMsg')).toHaveValue(/ພວກເຮົາຈະເປີດຮັບອໍເດີອີກໄວໆນີ້/);
+            await page.click('[data-a=shut]');
+            await expect.poll(() => fakeDb(page, 'hiw/pub/settings/closed')).toBe(true);
+            expect(await fakeDb(page, 'hiw/pub/settings/closedMsg')).toContain('ຂອບໃຈທີ່ຮ່ວມທົດລອງ');
+            await expect(page.locator('[data-a=shut]')).toContainText('เปิดรับออเดอร์อีกครั้ง');
+            await page.click('[data-a=shut]');
+            await expect.poll(() => fakeDb(page, 'hiw/pub/settings/closed')).toBe(false);
+            expect(errors).toEqual([]);
+        });
+    });
+});

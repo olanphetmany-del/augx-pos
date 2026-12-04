@@ -184,6 +184,7 @@
     shareLink(p.name, p.name + (p.size && p.name.indexOf(p.size) < 0 ? ' ' + p.size : '') + '\n' + kip(p.sell) + (p.hook ? ' · ' + p.hook : '') + '\nສັ່ງຈາກເກົາຫຼີໄດ້ທີ່ນີ້ 👉', shopUrl() + '#p=' + encodeURIComponent(p.id));
   }
   // ລິ້ງຕິດຕາມ (ຂໍ້ຄວາມລາວ) ໃຫ້ລູກຄ້າເປີດເບິ່ງອໍເດີໃນເຄື່ອງຂອງລາວ
+  var SHUT_MSG = 'ຂອບໃຈທີ່ຮ່ວມທົດລອງການພຣີອໍເດີນຳພວກເຮົາ 🙏\nພວກເຮົາຈະເປີດຮັບອໍເດີອີກໄວໆນີ້';
   // แผนที่หน้าร้าน (ตั้งค่าได้ใน 🏪 ร้าน) สำหรับลูกค้าที่มารับเอง
   var MAP_DEFAULT = 'https://maps.app.goo.gl/QkmqVigpDKwrg7gBA';
   function shopMap() { var m = String((S.pub && S.pub.map) || '').trim(); return /^https:\/\//.test(m) ? m : MAP_DEFAULT; }
@@ -269,7 +270,7 @@
     var byStore = stores().map(function (s) { return [s, needN(s)]; }).filter(function (x) { return x[1]; });
     var bn = needN(), all = c.pend + c.ref + bn + c.pack + c.req, s = S.pub;
     var setup = !s.accNo || !s.wa || !plist().length;
-    return (setup ? '<div class="warn">⚙️ ตั้งค่าให้ครบก่อนเปิดร้าน: ' + [!s.accNo ? 'เลขบัญชี/QR' : '', !s.wa ? 'WhatsApp' : '', !plist().length ? 'สินค้า' : ''].filter(Boolean).join(' · ') + ' <button class="mini" data-a="go" data-v="set">ไปตั้งค่า</button></div>' : '') +
+    return (s.closed ? '<div class="warn" data-a="go" data-v="set">🔒 ร้านปิดรับออเดอร์อยู่ · แตะเพื่อเปิดรับอีกครั้ง</div>' : '') + (setup ? '<div class="warn">⚙️ ตั้งค่าให้ครบก่อนเปิดร้าน: ' + [!s.accNo ? 'เลขบัญชี/QR' : '', !s.wa ? 'WhatsApp' : '', !plist().length ? 'สินค้า' : ''].filter(Boolean).join(' · ') + ' <button class="mini" data-a="go" data-v="set">ไปตั้งค่า</button></div>' : '') +
       '<div class="stat" style="margin-bottom:12px"><div><span>ออเดอร์ทั้งหมด</span><b>' + olist().length + '</b></div><div><span>ยอดขาย (ยืนยันแล้ว)</span><b>' + kip(sales) + '</b></div></div>' +
       '<div class="sec" style="margin-top:4px"><h2>วันนี้ต้องทำอะไร</h2><span>' + (all ? 'แตะเพื่อทำต่อ' : '') + '</span></div>' +
       (all ? '' : '<div class="allok">🎉 ไม่มีงานค้าง พักได้!</div>') +
@@ -479,8 +480,12 @@
   }
   function sSet() {
     var s = S.pub, p = sets();
+    var shut = '<div class="card" style="' + (s.closed ? 'border:2px solid var(--red)' : '') + '"><h3>🔒 ปิดรับออเดอร์ชั่วคราว</h3>' +
+      '<p class="mut">' + (s.closed ? '<b style="color:var(--red)">ตอนนี้ปิดรับอยู่</b> · ลูกค้าดูสินค้า ติดตามออเดอร์ และฝากหาของได้ แต่สั่งไม่ได้' : 'ตอนนี้เปิดรับออเดอร์ตามปกติ') + '</p>' +
+      '<label>ข้อความที่ลูกค้าเห็น (ภาษาลาว)</label><textarea id="s_closedMsg" rows="3">' + E(s.closedMsg || SHUT_MSG) + '</textarea>' +
+      '<button class="btn w ' + (s.closed ? '' : 'red') + '" data-a="shut" style="margin-top:8px">' + (s.closed ? '🔓 เปิดรับออเดอร์อีกครั้ง' : '🔒 ปิดรับออเดอร์ตอนนี้') + '</button></div>';
     var f = function (k, l, v, im, ph) { return '<label>' + l + '</label><input id="s_' + k + '" inputmode="' + (im || 'text') + '" value="' + E(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + E(ph) + '"' : '') + '>'; };
-    return '<div class="card"><h3>🏪 ร้าน (ลูกค้าเห็น · เขียนเป็นภาษาลาว)</h3>' + f('shop', 'ชื่อร้าน', s.shop, '', 'ຮັບຫິ້ວສິນຄ້າເກົາຫຼີ') + f('tag', 'คำโปรย', s.tag, '', 'ສິນຄ້າແທ້ຈາກເກົາຫຼີ 🇰🇷 · ຈ່າຍເຕັມຕອນສັ່ງ') +
+    return shut + '<div class="card"><h3>🏪 ร้าน (ลูกค้าเห็น · เขียนเป็นภาษาลาว)</h3>' + f('shop', 'ชื่อร้าน', s.shop, '', 'ຮັບຫິ້ວສິນຄ້າເກົາຫຼີ') + f('tag', 'คำโปรย', s.tag, '', 'ສິນຄ້າແທ້ຈາກເກົາຫຼີ 🇰🇷 · ຈ່າຍເຕັມຕອນສັ່ງ') +
       f('wa', 'WhatsApp ร้าน', s.wa, 'tel', '020 …') + f('map', '📍 ลิงก์แผนที่ร้าน (Google Maps)', s.map || MAP_DEFAULT, 'url', 'https://maps.app.goo.gl/…') + f('bank', 'ธนาคาร', s.bank, '', 'BCEL One') + f('accNo', 'เลขบัญชี', s.accNo) + f('accName', 'ชื่อบัญชี', s.accName) +
       '<label>QR รับเงิน</label><div class="row"><label class="up nf" style="width:120px;padding:8px">' + (s.qr ? '<img src="' + E(s.qr) + '" alt="">' : '＋ QR') + '<input type="file" accept="image/*" data-f="qr" hidden></label>' + (s.qr ? '<button class="btn sm red nf" data-a="qrdel">ลบ QR</button>' : '') + '<span></span></div></div>' +
       '<div class="card"><h3>💱 คิดราคา (ลูกค้าไม่เห็น)</h3><div class="row"><div>' + f('rate', '1 วอน = กีบ', p.rate, 'decimal') + '</div><div>' + f('buffer', 'เผื่อแลกเงิน %', p.buffer, 'decimal') + '</div></div>' +
@@ -661,6 +666,11 @@
       case 'ot': S.ot = v; S.sub = null; closeM(); render(); scrollTo(0, 0); break;
       case 'go': if (v === 'orders') { S.ot = 'orders'; S.of = 'slip'; } else if (v === 'buy' || v === 'pack') S.ot = v; else { S.ot = 'more'; S.sub = v; } render(); scrollTo(0, 0); break;
       case 'of': S.of = v; render(); break;
+      case 'shut': {
+        var on = !(S.pub && S.pub.closed), msg = (($('#s_closedMsg') || {}).value || SHUT_MSG).trim().slice(0, 300);
+        run(db.ref('hiw/pub/settings').update({ closed: on, closedMsg: msg }), on ? 'ปิดรับออเดอร์แล้ว 🔒' : 'เปิดรับออเดอร์แล้ว 🔓');
+        break;
+      }
       case 'pshare': { var sp = P(id); if (sp) shareP(sp); break; }
       case 'tshare': { var to = (S.orders || {})[id]; if (to && to.tok) shareTrack(to); break; }
       case 'inbload': S.inbox = null; loadInbox(); render(); break;
