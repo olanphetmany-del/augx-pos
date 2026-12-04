@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14284B">
+<meta name="theme-color" content="#F3F5F9">
 <title>AUGX Hub</title>
 <meta name="robots" content="noindex">
 <!-- แอป Hub ของเจ้าของร้าน: ไอคอนเดียว เข้าได้ทุกหน้า · ไม่ใช้ Firebase · ไม่ต้องล็อกอินที่หน้านี้ -->
@@ -16,62 +16,69 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Sans+Lao:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* ตาม DESIGN.md: navy ink บนพื้น concrete · มุมเหลี่ยม · เส้น 1.5px · ตัวโลโก้ Big Shoulders */
-:root { --ink: #14284B; --blue: #1B74C8; --bg: #F2F3F5; --paper: #FFFFFF; --slate: #596377; --line: #D3D7DF; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --ink: #E8EDF6; --blue: #5AA2EE; --bg: #0B1424; --paper: #13203A; --slate: #9aa6ba; --line: #2a3a58; color-scheme: dark; } }
+/* ธีมสว่างตลอด (ไม่เปลี่ยนตามโหมดมืดของโทรศัพท์) · พื้นเทาอ่อน การ์ดขาวมุมโค้ง ไอคอนฟ้าร้าน */
+:root { --g: #F3F5F9; --w: #FFFFFF; --ink: #141A26; --mut: #6B7385; --line: #E6E9F0; --b: #1B6FD1; --b2: #E8F1FC; color-scheme: light; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Barlow, "Noto Sans Thai", "Noto Sans Lao", system-ui, sans-serif; min-height: 100vh; }
-header { background: #14284B; color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
-.top { max-width: 720px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.logo { font-family: "Big Shoulders Display", Barlow, sans-serif; font-weight: 800; font-size: 40px; line-height: .9; letter-spacing: .01em; }
-.logo small { display: block; font-family: Barlow, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .22em; opacity: .8; margin-top: 4px; }
-main { max-width: 720px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-h2 { font-size: 13px; font-weight: 700; color: var(--slate); margin: 20px 0 8px; }
+body { margin: 0; background: var(--g); color: var(--ink); font: 15px/1.5 Barlow, "Noto Sans Thai", "Noto Sans Lao", system-ui, sans-serif; min-height: 100vh; }
+header { background: var(--g); padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px)); }
+.top { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; }
+.logo i { min-width: 34px; height: 34px; padding: 0 7px; border-radius: 10px; background: var(--b); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.top .i18n-sel { background: var(--w); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; }
+main { max-width: 720px; margin: 0 auto; padding: 4px max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.hi { margin: 10px 0 6px; }
+.hi b { display: block; font-size: 22px; line-height: 1.2; }
+.hi span { color: var(--mut); font-size: 14px; }
+h2 { font-size: 13px; font-weight: 600; color: var(--mut); margin: 18px 2px 8px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.tile { display: flex; flex-direction: column; gap: 10px; min-height: 120px; padding: 14px; background: var(--paper); border: 1.5px solid var(--line); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.tile:active { border-color: var(--ink); }
-.tile:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.ic { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #fff; }
-.ic svg { width: 24px; height: 24px; }
-.tile b { font-size: 17px; line-height: 1.2; }
-.tile span.d { font-size: 13px; color: var(--slate); line-height: 1.35; }
-.tile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; }
-.note { font-size: 13px; color: var(--slate); margin: 22px 0 0; }
+.tile { display: flex; flex-direction: column; gap: 8px; min-height: 118px; padding: 14px; background: var(--w); border-radius: 16px; box-shadow: 0 1px 2px rgba(20, 30, 50, .06); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .1s; }
+.tile:active { transform: scale(.98); }
+.tile:focus-visible { outline: 3px solid var(--b); outline-offset: 2px; }
+.ic { width: 40px; height: 40px; border-radius: 12px; background: var(--b2); color: var(--b); display: flex; align-items: center; justify-content: center; flex: none; }
+.ic svg { width: 21px; height: 21px; }
+.tile b { font-size: 16px; line-height: 1.2; }
+.tile span.d { font-size: 12.5px; color: var(--mut); line-height: 1.35; }
+.tile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; gap: 12px; }
+.note { font-size: 12.5px; color: var(--mut); margin: 22px 2px 0; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <div class="logo">AUGX.<small>HUB</small></div>
+    <div class="logo"><i data-noi18n>AUGX</i>Hub</div>
     <div data-i18n-slot></div>
   </div>
 </header>
 <main>
+  <div class="hi"><b id="hi-greet">สวัสดีครับ</b><span>วันนี้จะเปิดหน้าไหนครับ</span></div>
   <h2>งานในร้าน</h2>
   <div class="grid">
-    <a class="tile" href="cashier.html"><span class="ic" style="background:#0b4db3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1 11H6z"/><path d="M8 9V6h8v3M9 13h6"/></svg></span><b>Cashier</b><span class="d">คิดเงิน · ออนไลน์ · พรีออเดอร์</span></a>
-    <a class="tile" href="kitchen.html"><span class="ic" style="background:#b45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M16 13h4M7 8c0-2 2-2 2-4M11 8c0-2 2-2 2-4"/></svg></span><b>Kitchen</b><span class="d">จอครัว · คิวที่ต้องทำ</span></a>
-    <a class="tile" href="shop.html"><span class="ic" style="background:#1B74C8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l3-6 4 3 3-1 8 4v3H3z"/><path d="M3 18h18"/></svg></span><b>SHOP</b><span class="d">รองเท้า · มัทฉะ · พรีออเดอร์</span></a>
-    <a class="tile" href="admin.html"><span class="ic" style="background:#172038"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><b>Admin</b><span class="d">เมนู · ราคา · ตั้งค่า · รายงาน</span></a>
+    <a class="tile" href="cashier.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1 11H6z"/><path d="M8 9V6h8v3M9 13h6"/></svg></span><b>Cashier</b><span class="d">คิดเงิน · ออนไลน์ · พรีออเดอร์</span></a>
+    <a class="tile" href="kitchen.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M16 13h4M7 8c0-2 2-2 2-4M11 8c0-2 2-2 2-4"/></svg></span><b>Kitchen</b><span class="d">จอครัว · คิวที่ต้องทำ</span></a>
+    <a class="tile" href="shop.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l3-6 4 3 3-1 8 4v3H3z"/><path d="M3 18h18"/></svg></span><b>SHOP</b><span class="d">รองเท้า · มัทฉะ · พรีออเดอร์</span></a>
+    <a class="tile" href="admin.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><b>Admin</b><span class="d">เมนู · ราคา · ตั้งค่า · รายงาน</span></a>
     <!-- แอปสต็อกอยู่คนละระบบ (Firebase project augustx-stock) · ล็อกอิน Google ได้เฉพาะโดเมน firebaseapp.com -->
-    <a class="tile wide" href="https://augustx-stock.firebaseapp.com/"><span class="ic" style="background:#1a6150"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span><b>สต็อก</b><br><span class="d">ของที่ซื้อเข้า · ต้นทุน · รายการจะซื้อ</span></span></a>
+    <a class="tile wide" href="https://augustx-stock.firebaseapp.com/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span><b>สต็อก</b><br><span class="d">ของที่ซื้อเข้า · ต้นทุน · รายการจะซื้อ</span></span></a>
   </div>
 
   <h2>รับหิ้ว</h2>
   <div class="grid">
-    <a class="tile wide" href="hiw-admin.html"><span class="ic" style="background:#004aad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><span><b>รับหิ้ว Admin</b><br><span class="d">ออเดอร์รับหิ้วจากเกาหลี</span></span></a>
+    <a class="tile wide" href="hiw-admin.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><span><b>รับหิ้ว Admin</b><br><span class="d">ออเดอร์รับหิ้วจากเกาหลี</span></span></a>
   </div>
 
   <h2>หน้าที่ลูกค้าเห็น</h2>
   <div class="grid">
-    <a class="tile" href="order.html"><span class="ic" style="background:#0f766e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l2-5h12l2 5"/><path d="M5 10v9h14v-9M9 19v-5h6v5"/></svg></span><b>หน้าร้านลูกค้า</b><span class="d">augustxshop.com</span></a>
-    <a class="tile" href="hiw.html"><span class="ic" style="background:#0f766e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><b>หน้ารับหิ้วลูกค้า</b><span class="d">หน้าสั่งรับหิ้วของลูกค้า</span></a>
+    <a class="tile" href="order.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l2-5h12l2 5"/><path d="M5 10v9h14v-9M9 19v-5h6v5"/></svg></span><b>หน้าร้านลูกค้า</b><span class="d">augustxshop.com</span></a>
+    <a class="tile" href="hiw.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><b>หน้ารับหิ้วลูกค้า</b><span class="d">หน้าสั่งรับหิ้วของลูกค้า</span></a>
   </div>
 
   <p class="note">แตะปุ่มด้านบนเพื่อเปิดหน้านั้น · กลับมาหน้านี้ได้ด้วยแถบสี่เหลี่ยมเล็กที่ขอบซ้ายของจอ · หน้าสต็อกกลับด้วยปุ่มย้อนกลับของโทรศัพท์</p>
 </main>
 <script>
+// คำทักทายตามเวลา (ตั้งก่อนโหลด i18n.js เพื่อให้แปลภาษาได้)
+(function () { var h = new Date().getHours(), el = document.getElementById('hi-greet'); if (el) el.textContent = h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'; })();
 // เปิดจาก Hub = ทุกหน้าที่เปิดต่อในหน้าต่างนี้จะมีปุ่มกลับ Hub (ดู hub-return.js)
 try { sessionStorage.setItem('augx-hub', '1'); } catch (e) { /* storage off */ }
 </script>
