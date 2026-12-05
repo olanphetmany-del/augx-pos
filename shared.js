@@ -1094,9 +1094,10 @@ function waLink(num, text) {
     return 'intent://send?phone=' + num + (text ? '&text=' + encodeURIComponent(text) : '') + '#Intent;scheme=whatsapp;package=' +
         (app === 'biz' ? 'com.whatsapp.w4b' : 'com.whatsapp') + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
 }
+function waNavigate(u) { window.location.href = u; }   // แยกไว้ให้ชุดทดสอบดักได้
 function waGo(num, text) {
     var u = waLink(num, text);
-    if (u.indexOf('intent:') === 0) window.location.href = u; else window.open(u, '_blank');
+    if (u.indexOf('intent:') === 0) window.waNavigate(u); else window.open(u, '_blank');
 }
 // Android ที่ยังไม่เคยเลือกแอป: ถามครั้งแรกครั้งเดียว (จำไว้ในเครื่อง) แล้วเปิดต่อเลย
 function waOpen(num, text) {
