@@ -832,6 +832,13 @@ function poReceiptModel(o, copy) {
 }
 // ข้อความ WhatsApp ของใบพรีออเดอร์ (ภาษาลาว)
 function poReceiptText(o) {
+    // ข้อความสั้นตามที่เจ้าของร้านตั้ง (เงื่อนไขเต็มอยู่ในใบ PDF / รูปบิล และหน้าติดตาม) · ใบรับเครื่องใช้ข้อความเต็มด้านล่าง
+    if (o.po && o.po.kind !== 'pickup') {
+        const s = ['ສະບາຍດີ ການສັ່ງຊື້ຂອງທ່ານໄດ້ສຳເລັດ', 'ກວດສອບສະຖານະ ອໍເດີ້ໄດ້ທີ່ເວບໄຊ'];
+        if (o.po.track) s.push(o.po.track);
+        s.push('ຂໍຂອບໃຈ');
+        return s.join('\n');
+    }
     const p = o.po, cur = p.cur === 'THB' ? 'THB' : 'LAK', M = function (n) { return moneyC(n, cur); }, rate = Number(o.rate || FX.rate || 0);
     const remain = Math.max(0, Number(p.remaining || 0)), out = [];
     out.push('ສະບາຍດີ ' + (o.customerName || '') + ' 🙏');
