@@ -1094,9 +1094,26 @@ function waLink(num, text) {
     return 'intent://send?phone=' + num + (text ? '&text=' + encodeURIComponent(text) : '') + '#Intent;scheme=whatsapp;package=' +
         (app === 'biz' ? 'com.whatsapp.w4b' : 'com.whatsapp') + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
 }
-function waOpen(num, text) {
+function waGo(num, text) {
     var u = waLink(num, text);
     if (u.indexOf('intent:') === 0) window.location.href = u; else window.open(u, '_blank');
+}
+// Android ที่ยังไม่เคยเลือกแอป: ถามครั้งแรกครั้งเดียว (จำไว้ในเครื่อง) แล้วเปิดต่อเลย
+function waOpen(num, text) {
+    var asked = false;
+    try { asked = localStorage.getItem(WA_APP_KEY) != null; } catch (e) { asked = true; }
+    if (asked || !/Android/i.test(navigator.userAgent || '') || typeof sxModal !== 'function') return waGo(num, text);
+    var ov = sxModal('<div class="sx-title">ส่ง WhatsApp ด้วยแอปไหน?</div><div class="sx-hint">เลือกครั้งเดียว เครื่องนี้จะจำไว้ · เปลี่ยนได้ในหน้าต่างส่งใบบิล</div>' +
+        '<div class="sx-grid" style="grid-template-columns:1fr"><button class="sx-btn sx-green" data-w="biz">WhatsApp Business</button><button class="sx-btn sx-blue" data-w="wa">WhatsApp</button><button class="sx-btn sx-gray" data-w="ask">ให้เลือกทุกครั้ง</button></div>' +
+        '<button class="sx-btn sx-close" data-w="">ยกเลิก</button>');
+    ov.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-w]'); if (!b) return;
+        var v = b.getAttribute('data-w');
+        ov.remove();
+        if (!v) return;
+        setWaApp(v);
+        waGo(num, text);
+    });
 }
 // ตัวเลือก "ส่ง WhatsApp ด้วยแอป" (ตั้งครั้งเดียวต่อเครื่อง)
 function waAppPicker(id) {
