@@ -238,7 +238,7 @@
         var h = '<div class="axp-box"><div class="axp-row"><span class="axp-no" style="font-size:1.1rem">' + E(p.name) + '</span><span class="axp-pill ' + E(p.status) + '">' + ST[p.status].icon + ' ' + ST[p.status].th + '</span></div>' +
             '<div class="axp-sm" style="color:#334155">' + E(poItemSub(p) || '-') + (p.authentic ? ' · <b>รับประกันของแท้</b>' : '') + '</div>' +
             (p.note ? '<div class="axp-sm">📝 ' + E(p.note) + '</div>' : '') +
-            '<div style="margin-top:6px"><b>' + E(p.customerName) + '</b> · <a href="https://wa.me/' + E(waNumber(p.customerPhone)) + '" target="_blank" rel="noopener">💬 ' + E(p.customerPhone) + '</a></div>';
+            '<div style="margin-top:6px"><b>' + E(p.customerName) + '</b> · <a href="' + E(waLink(waNumber(p.customerPhone))) + '" target="_blank" rel="noopener">💬 ' + E(p.customerPhone) + '</a></div>';
         if (fi >= 0) h += '<div class="axp-tl">' + FLOW.map(function (s, i) { return '<div class="' + (i <= fi ? 'on' : '') + '">' + ST[s].th + '</div>'; }).join('') + '</div>';
         if (a && a.t) h += '<div class="axp-al ' + a.lv + '">' + E(a.t) + '</div>';
         h += '<div class="axp-li"><span>สั่งเมื่อ</span><span>' + fmtDateTime(p.createdAt) + '</span></div>' +
@@ -334,7 +334,7 @@
             '<label>ชื่อรุ่น (พิมพ์บนใบ)</label><input data-f="name" value="' + E(f.name) + '" placeholder="เช่น AIR JORDAN 1 LOW">';
         if (variants.length > 1) h += '<label>ไซส์ / แบบ</label><div class="axp-seg">' + variants.map(function (v) { return '<button data-var="' + E(v.label) + '" class="' + (v.label === f.variant ? 'on' : '') + '">' + E(v.label || '-') + '<br><small>' + M(poUnit(sel, v), c) + '</small></button>'; }).join('') + '</div>';
         h += '<div class="axp-2"><div><label>ไซส์ / แบบ</label><input data-f="variant" value="' + E(f.variant) + '" placeholder="เช่น 42"></div><div><label>รหัสรุ่น (Style code)</label><input data-f="styleCode" value="' + E(f.styleCode) + '" placeholder="เช่น 553558-140"></div></div>' +
-            '<div class="axp-3"><div><label>ราคาต่อชิ้น (' + (c === 'THB' ? '฿ บาท' : '₭ กีบ') + ')</label><input data-f="unit" type="number" inputmode="numeric" min="0" value="' + E(f.unit) + '"></div><div><label>จำนวน</label><input data-f="qty" type="number" inputmode="numeric" min="1" value="' + E(f.qty) + '"></div></div>';
+            '<div class="axp-3"><div><label>ราคาต่อชิ้น (' + (c === 'THB' ? '฿ บาท' : '₭ กีบ') + ')</label><input data-f="unit" data-money type="text" inputmode="decimal" autocomplete="off" value="' + E(moneyText(f.unit)) + '"></div><div><label>จำนวน</label><input data-f="qty" type="number" inputmode="numeric" min="1" value="' + E(f.qty) + '"></div></div>';
         if (FX.on || c === 'THB') h += '<label>สกุลเงินของราคา</label><div class="axp-seg"><button data-cur="LAK" class="' + (c === 'LAK' ? 'on' : '') + '">₭ กีบ</button><button data-cur="THB" class="' + (c === 'THB' ? 'on' : '') + '">฿ บาท</button></div>';
         h += '<label class="axp-chk"><input type="checkbox" data-f="authentic"' + (f.authentic ? ' checked' : '') + '> รับประกันของแท้ (พิมพ์ข้อ "ເກີບຂອງແທ້ 100%" + เคลมได้ 30 วัน)</label>' +
             '<label>หมายเหตุ (ไม่บังคับ)</label><input data-f="note" value="' + E(f.note) + '" placeholder="เช่น สีขาว-ดำ"></div>';
@@ -343,7 +343,7 @@
         h += '<div class="axp-box"><div class="axp-tot"><small>ราคาเต็ม</small><span id="axp-t">' + M(t, c) + '</span></div><div class="axp-ap" id="axp-tap">' + (c === 'THB' && t ? approxLak(t, parseFloat(A.pay.rate) || FX.rate) : '') + '</div>' +
             '<label>ลูกค้าจ่าย</label><div class="axp-seg"><button data-plan="full" class="' + (f.plan === 'full' ? 'on' : '') + '">จ่ายเต็ม<br><small id="axp-pf">' + M(t, c) + '</small></button>' +
             '<button data-plan="custom" class="' + (f.plan === 'custom' ? 'on' : '') + '">มัดจำ<br><small>พิมพ์ยอดเอง</small></button></div>' +
-            (f.plan === 'custom' ? '<input data-f="custom" type="number" inputmode="numeric" min="0" value="' + E(f.custom) + '" placeholder="ยอดมัดจำ (' + (c === 'THB' ? '฿' : '₭') + ') เช่น ' + (c === 'THB' ? '2000' : '500000') + '" style="margin-top:8px">' : '') +
+            (f.plan === 'custom' ? '<input data-f="custom" data-money type="text" inputmode="decimal" autocomplete="off" value="' + E(moneyText(f.custom)) + '" placeholder="ยอดมัดจำ (' + (c === 'THB' ? '฿' : '₭') + ') เช่น ' + (c === 'THB' ? '2000' : '500000') + '" style="margin-top:8px">' : '') +
             '<div class="axp-hint" id="axp-rem">' + (amt < t && amt > 0 ? 'คงเหลือจ่ายตอนรับของ <b>' + M(t - amt, c) + '</b>' : '') + '</div></div>';
         h += payBoxHtml(amt);
         h += '<div class="axp-hint">ระบบนับวันให้: ถึงประมาณ <b>' + poEta({ etaFrom: addBiz(Date.now(), 7), etaTo: addBiz(Date.now(), 14) }) + '</b> (7–14 วันทำการ · หยุดอาทิตย์และวันหยุดที่ตั้งไว้)</div>' +
@@ -366,14 +366,14 @@
         var P = A.pay, d = payDue(amt), thb = P.cur === 'THB';
         var h = '<div class="axp-box"><b>รับเงินครั้งนี้</b> <span id="axp-amt" style="float:right;font-weight:bold;color:#0b4db3">' + M(amt, P.cur) + '</span>';
         if (thb) {
-            h += '<label>เรทวันนี้ (กีบ ต่อ 1 บาท) · จำเป็น</label><input data-p="rate" type="number" inputmode="numeric" min="0" value="' + E(P.rate) + '" placeholder="เช่น 650">' +
+            h += '<label>เรทวันนี้ (กีบ ต่อ 1 บาท) · จำเป็น</label><input data-p="rate" data-money type="text" inputmode="decimal" autocomplete="off" value="' + E(moneyText(P.rate)) + '" placeholder="เช่น 650">' +
                 '<div class="axp-hint">' + (FX.rate ? 'เรทที่ตั้งใน Admin: ' + FX.rate + (fxStale() ? ' · <b style="color:#b91c1c">เก่ากว่า 1 วัน</b>' : '') : 'ยังไม่ได้ตั้งเรทใน Admin') + '</div>' +
                 '<label>ลูกค้าจ่ายเป็น</label><div class="axp-seg"><button data-pc="THB" id="axp-pct" class="' + (P.payCur === 'THB' ? 'on' : '') + '">จ่ายเป็น ' + baht(amt) + '</button>' +
                 '<button data-pc="LAK" id="axp-pcl" class="' + (P.payCur === 'LAK' ? 'on' : '') + '">' + (d.rate ? 'จ่ายเป็น ' + money(toLak(amt, d.rate)) : 'จ่ายเป็นกีบ (ใส่เรทก่อน)') + '</button></div>';
         }
         h += '<label>วิธีชำระ</label><div class="axp-seg"><button data-m="transfer" class="' + (P.method === 'transfer' ? 'on' : '') + '">📱 โอน</button><button data-m="cash" class="' + (P.method === 'cash' ? 'on' : '') + '">💵 เงินสด</button></div>';
         if (P.method === 'cash') {
-            h += '<label>รับเงินมา (' + (d.payCur === 'THB' ? '฿' : '₭') + ' · เว้นว่าง = พอดี)</label><input data-p="received" type="number" inputmode="numeric" min="0" value="' + E(P.received) + '" placeholder="พอดี">' +
+            h += '<label>รับเงินมา (' + (d.payCur === 'THB' ? '฿' : '₭') + ' · เว้นว่าง = พอดี)</label><input data-p="received" data-money type="text" inputmode="decimal" autocomplete="off" value="' + E(moneyText(P.received)) + '" placeholder="พอดี">' +
                 '<div class="axp-tot"><small>เงินทอน</small><span id="axp-chg" style="color:#689f38">' + M(d.change, d.payCur) + '</span></div>' +
                 '<div class="axp-warn" id="axp-short"' + (d.rec < d.due ? '' : ' hidden') + '>รับเงินมาน้อยกว่ายอด</div>';
         }
@@ -576,7 +576,7 @@
             A.refund = null; A.view = 'detail'; draw();
             say('บันทึกคืนเงินแล้ว · แจ้งหน้าติดตามของลูกค้าแล้ว');
             var msg = 'ສະບາຍດີ ' + p.customerName + ' 🙏\nຮ້ານໄດ້ຄືນເງິນ ' + M(p.paid, p.cur) + ' ໃຫ້ທ່ານແລ້ວ\n' + p.no + ' · ' + String(p.name).toUpperCase() + (rs.lo ? '\nເຫດຜົນ: ' + rs.lo : '') + '\nຂໍອະໄພໃນຄວາມບໍ່ສະດວກ';
-            if (confirm('ส่งข้อความแจ้งลูกค้าทาง WhatsApp?')) window.open('https://wa.me/' + waNumber(p.customerPhone) + '?text=' + encodeURIComponent(msg), '_blank');
+            if (confirm('ส่งข้อความแจ้งลูกค้าทาง WhatsApp?')) waOpen(waNumber(p.customerPhone), msg);
         } catch (e) { say('ไม่สำเร็จ: ' + (e && e.message || e), false); }
         finally { A.busy = false; }
     }
@@ -646,7 +646,7 @@
     }
 
     /* ---------- ข้อความ / พิมพ์ ---------- */
-    function wa(p, text) { window.open('https://wa.me/' + waNumber(p.customerPhone) + '?text=' + encodeURIComponent(text), '_blank'); }
+    function wa(p, text) { waOpen(waNumber(p.customerPhone), text); }
     function waArrived(p) {
         var rem = remaining(p), lines = ['ສະບາຍດີ ' + p.customerName + ' 🙏', (p.authentic ? 'ເກີບ' : 'ສິນຄ້າ') + 'ຂອງທ່ານມາຮອດຮ້ານແລ້ວ ✅', p.no, String(p.name).toUpperCase() + (poVar(p.variant) ? ' · ' + poVar(p.variant) : '')];
         if (p.styleCode) lines.push('ລະຫັດລຸ້ນ ' + p.styleCode + ' (ກວດເອງໄດ້)');
@@ -673,13 +673,15 @@
         if (t.id === 'axp-pick') { A.payPick = t.checked; return; }
         if (t.id === 'axp-returned') { if (e.type !== 'change') return; A.refund.returned = t.checked; A.keepScroll = true; return draw(); }
         if (t.id === 'axp-rother') { A.refund.other = t.value; var b = A.ov.querySelector('[data-a="refund-save"]'); if (b) b.disabled = !t.value.trim() || !A.refund.method; return; }
+        // ช่องเงิน: โชว์ลูกน้ำ 2,375,000 แต่เก็บเป็นตัวเลขล้วน
+        var val = t.hasAttribute && t.hasAttribute('data-money') ? moneyInput(t) : t.value;
         if (t.dataset.f && A.f) {
             var k = t.dataset.f;
-            A.f[k] = t.type === 'checkbox' ? t.checked : t.value;
+            A.f[k] = t.type === 'checkbox' ? t.checked : val;
             if (['unit', 'qty', 'custom'].indexOf(k) >= 0) refreshFoot();
             return;
         }
-        if (t.dataset.p && A.pay) { A.pay[t.dataset.p] = t.value; refreshFoot(); }
+        if (t.dataset.p && A.pay) { A.pay[t.dataset.p] = val; refreshFoot(); }
     }
     function setTxt(id, v) { var el = document.getElementById(id); if (el) el.innerHTML = v; }
     // อัปเดตปุ่มยืนยันโดยไม่วาดใหม่ (ไม่ให้คีย์บอร์ดหาย)

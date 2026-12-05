@@ -335,7 +335,7 @@
     function replyLink(o, total, c) {
         var t = String(cfg.replyText || DEF_REPLY).replace(/\{name\}/g, o.name || '').replace(/\{bill\}/g, o.id).replace(/\{total\}/g, MC(total, c))
             .replace(/\{link\}/g, o.trackTok ? trackLink(o.trackTok) : '');
-        return 'https://wa.me/' + waDigits(o.phone) + '?text=' + encodeURIComponent(t);
+        return waLink(waDigits(o.phone), t);
     }
 
     function onAction(e) {

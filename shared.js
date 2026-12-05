@@ -562,7 +562,7 @@ function injectSharedCss() {
         '.sx-overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.6);z-index:3500;display:flex;align-items:center;justify-content:center;padding:12px}' +
         '.sx-box{background:#fff;width:100%;max-width:440px;max-height:96vh;max-height:96dvh;overflow-y:auto;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-family:inherit}' +
         '.sx-box label{display:block;font-weight:bold;font-size:12px;color:#555;margin:10px 0 4px}' +
-        '.sx-box input,.sx-box textarea{width:100%;padding:11px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;font-family:inherit}' +
+        '.sx-box input,.sx-box textarea,.sx-box select{width:100%;background:#fff;padding:11px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;font-family:inherit}' +
         '.sx-title{font-size:1.1rem;font-weight:bold;color:#1a365d;margin-bottom:6px}' +
         '.sx-hint{font-size:12px;color:#64748b;margin:8px 0}' +
         '.sx-warn{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:bold;margin:8px 0}' +
@@ -1081,6 +1081,52 @@ async function receiptPdfFile(o, copy) {
     return new File([pdf], 'receipt-' + (o.orderNo || 'bill') + '.pdf', { type: 'application/pdf' });
 }
 
+/* ---------- WhatsApp: เลือกแอปที่เครื่องนี้ใช้ (เก็บในเครื่อง ใช้ได้ทุกหน้าของ augustxshop.com) ----------
+   'biz' = WhatsApp Business · 'wa' = WhatsApp · 'ask' = ให้โทรศัพท์ถามทุกครั้ง (ค่าเริ่มต้น)
+   Android เปิดแอปที่เลือกตรงไปที่แชตลูกค้า · ไม่มีแอปนั้น = เปิด wa.me ตามปกติ · iPhone/คอม = wa.me เสมอ */
+var WA_APP_KEY = 'augx-wa-app';
+function waApp() { try { var v = localStorage.getItem(WA_APP_KEY); return v === 'biz' || v === 'wa' ? v : 'ask'; } catch (e) { return 'ask'; } }
+function setWaApp(v) { try { localStorage.setItem(WA_APP_KEY, v); } catch (e) { /* storage off */ } }
+function waLink(num, text) {
+    var web = 'https://wa.me/' + num + (text ? '?text=' + encodeURIComponent(text) : '');
+    var app = waApp();
+    if (app === 'ask' || !/Android/i.test(navigator.userAgent || '')) return web;
+    return 'intent://send?phone=' + num + (text ? '&text=' + encodeURIComponent(text) : '') + '#Intent;scheme=whatsapp;package=' +
+        (app === 'biz' ? 'com.whatsapp.w4b' : 'com.whatsapp') + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+}
+function waOpen(num, text) {
+    var u = waLink(num, text);
+    if (u.indexOf('intent:') === 0) window.location.href = u; else window.open(u, '_blank');
+}
+// ตัวเลือก "ส่ง WhatsApp ด้วยแอป" (ตั้งครั้งเดียวต่อเครื่อง)
+function waAppPicker(id) {
+    var v = waApp();
+    return '<label for="' + id + '">ส่ง WhatsApp ด้วยแอป (ตั้งครั้งเดียวต่อเครื่อง)</label><select id="' + id + '">' +
+        [['biz', 'WhatsApp Business'], ['wa', 'WhatsApp'], ['ask', 'ให้เลือกทุกครั้ง']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+}
+
+/* ---------- ช่องเงิน: แสดงลูกน้ำ 2,375,000 ตอนพิมพ์ · เก็บเป็นตัวเลขล้วน ---------- */
+function moneyText(v) {
+    var s = String(v == null ? '' : v).replace(/[^\d.]/g, '');
+    if (!s) return '';
+    var dot = s.indexOf('.'), whole = dot >= 0 ? s.slice(0, dot) : s, dec = dot >= 0 ? '.' + s.slice(dot + 1).replace(/\./g, '') : '';
+    whole = whole.replace(/^0+(?=\d)/, '');
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + dec;
+}
+// จัดรูปแบบช่องตอนพิมพ์ (เคอร์เซอร์อยู่หลังตัวเลขเดิม) แล้วคืนค่าตัวเลขล้วน
+function moneyInput(el) {
+    var old = el.value, pos = el.selectionStart == null ? old.length : el.selectionStart;
+    var before = old.slice(0, pos).replace(/[^\d.]/g, '').length;
+    var t = moneyText(old);
+    if (t !== old) {
+        el.value = t;
+        var i = 0, n = 0;
+        while (i < t.length && n < before) { if (/[\d.]/.test(t[i])) n++; i++; }
+        try { el.setSelectionRange(i, i); } catch (e) { /* not focused */ }
+    }
+    return t.replace(/,/g, '');
+}
+
 /* ---------- ส่งใบเสร็จให้ลูกค้า (แชร์ไฟล์ + WhatsApp + อีเมล) ---------- */
 function waNumber(raw) {
     const t = String(raw || '').trim();
@@ -1101,8 +1147,10 @@ function openShareModal(o) {
     const ov = sxModal(
         '<div class="sx-title">ส่งใบเสร็จให้ลูกค้า (บิล #' + esc(o.orderNo || '') + ')</div>' +
         '<label>เบอร์ WhatsApp</label><input id="sx-phone" type="tel" inputmode="tel" value="' + esc(o.customerPhone || '') + '" placeholder="เช่น 020 5555 5555">' +
+        waAppPicker('sx-waapp') +
         '<label>อีเมล</label><input id="sx-email" type="email" inputmode="email" value="' + esc(o.customerEmail || '') + '" placeholder="name@example.com">' +
         '<div class="sx-hint" id="sx-state">กำลังเตรียมไฟล์ PDF...</div>' +
+        '<button class="sx-btn sx-green" id="sx-img" style="width:100%;margin-bottom:8px">📷 ส่งรูปบิล (เลือก WhatsApp Business แล้วเลือกแชตลูกค้า)</button>' +
         '<div class="sx-grid">' +
         '<button class="sx-btn sx-blue" id="sx-share" disabled>📎 แชร์ไฟล์ PDF</button>' +
         '<button class="sx-btn sx-gray" id="sx-dl" disabled>⬇️ ดาวน์โหลด PDF</button>' +
@@ -1121,6 +1169,23 @@ function openShareModal(o) {
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     }
     $('#sx-dl').onclick = download;
+    $('#sx-waapp').onchange = function () { setWaApp(this.value); toast('บันทึกแล้ว: เครื่องนี้ส่ง WhatsApp ด้วย ' + this.options[this.selectedIndex].text); };
+    // ส่งบิลเป็นรูป: ลูกค้าเห็นในแชตทันที ไม่ต้องเปิดไฟล์ · หน้าแชร์ของโทรศัพท์ให้เลือก WhatsApp Business ได้
+    $('#sx-img').onclick = function () {
+        const btn = this; btn.disabled = true;
+        receiptCanvas(o, false).then(function (cv) {
+            return new Promise(function (res, rej) { cv.toBlob(function (b) { if (b) res(b); else rej(new Error('no image')); }, 'image/png'); });
+        }).then(function (b) {
+            const img = new File([b], 'bill-' + (o.orderNo || 'bill') + '.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [img] })) {
+                return navigator.share({ files: [img] }).catch(function (e) { if (e && e.name !== 'AbortError') toast('แชร์ไม่สำเร็จ', false); });
+            }
+            const a = document.createElement('a'); a.href = URL.createObjectURL(img); a.download = img.name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+            toast('อุปกรณ์นี้แชร์รูปตรงไม่ได้ ดาวน์โหลดรูปแล้ว ให้แนบเองในแอป');
+        }).catch(function (e) { toast('ทำรูปบิลไม่สำเร็จ: ' + e.message, false); })
+            .then(function () { btn.disabled = false; });
+    };
     $('#sx-share').onclick = function () {
         if (!file) return;
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1130,7 +1195,7 @@ function openShareModal(o) {
     $('#sx-wa').onclick = function () {
         const n = waNumber($('#sx-phone').value);
         if (!n) return toast('ใส่เบอร์ WhatsApp ก่อน', false);
-        window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(receiptText(o)), '_blank');
+        waOpen(n, receiptText(o));
     };
     $('#sx-mail').onclick = function () {
         const e = $('#sx-email').value.trim();
