@@ -29,6 +29,17 @@ describe('moneyText / moneyInput', () => {
     });
 });
 
+describe('poReceiptText (WhatsApp message for a pre-order)', () => {
+    const { get } = loadScripts(['shared.js']);
+    const { poReceiptText } = get(['poReceiptText']);
+    test('paid / deposit: the short message with the tracking link', () => {
+        const o = { customerName: 'Sin', po: { kind: 'full', no: 'PO1', track: 'https://augustxshop.com/order.html#t=abc', total: 3700, cur: 'THB' } };
+        expect(poReceiptText(o)).toBe('ສະບາຍດີ ການສັ່ງຊື້ຂອງທ່ານໄດ້ສຳເລັດ\nກວດສອບສະຖານະ ອໍເດີ້ໄດ້ທີ່ເວບໄຊ\nhttps://augustxshop.com/order.html#t=abc\nຂໍຂອບໃຈ');
+        o.po.kind = 'deposit'; delete o.po.track;
+        expect(poReceiptText(o)).toBe('ສະບາຍດີ ການສັ່ງຊື້ຂອງທ່ານໄດ້ສຳເລັດ\nກວດສອບສະຖານະ ອໍເດີ້ໄດ້ທີ່ເວບໄຊ\nຂໍຂອບໃຈ');
+    });
+});
+
 describe('waLink', () => {
     test('asks by default, opens WhatsApp Business directly on Android when chosen', () => {
         const saved = {};
