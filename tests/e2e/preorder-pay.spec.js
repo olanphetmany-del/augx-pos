@@ -47,6 +47,16 @@ test('paying the rest creates one bill and records the payment', async ({ page, 
     expect(errors).toEqual([]);
 });
 
+test('money fields show thousand separators but save plain numbers', async ({ page, errors }) => {
+    await openPay(page);
+    const rec = page.locator('[data-p="received"]');
+    await rec.pressSequentially('600000');
+    await expect(rec).toHaveValue('600,000');
+    await page.locator('[data-a="pay-save"]').click();
+    await expect.poll(async () => (await po(page)).paid).toBe(1000000);
+    expect(errors).toEqual([]);
+});
+
 test('a screen that missed a payment from another device is stopped', async ({ page, errors }) => {
     await openPay(page);
     await otherDevice(page, 'paid', 1000000); // the other device already took the rest
